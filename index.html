@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <title>Comparador de Preço Avançado</title>
+  <style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 10px;
+    max-width: 600px;
+    margin: auto;
+    background: #f4f4f4;
+  }
+
+  h2 {
+    text-align: center;
+    font-size: 22px;
+  }
+
+  .produto {
+    background: #fff;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+  }
+
+  input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+  }
+
+  button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    font-weight: bold;
+  }
+
+  button:hover {
+    opacity: 0.9;
+  }
+
+  .resultado div {
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 6px;
+  }
+
+  .barato {
+    background-color: #c8f7c5;
+  }
+
+  .caro {
+    background-color: #f7c5c5;
+  }
+
+  .historico {
+    margin-top: 20px;
+    background: #fff;
+    padding: 10px;
+    border-radius: 8px;
+  }
+
+  ul {
+    padding-left: 15px;
+  }
+
+  li {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  /* 📱 Ajustes para telas maiores */
+  @media (min-width: 600px) {
+    body {
+      padding: 20px;
+    }
+
+    h2 {
+      font-size: 26px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h2>Comparador de Preço (R$/kg ou R$/L)</h2>
+
+<div class="produto">
+  <h3>Produto 1</h3>
+  <input type="number" id="preco1" placeholder="Preço (R$)" step="0.01">
+  <input type="number" id="qtd1" placeholder="Quantidade">
+  <select id="un1">
+    <option value="kg">kg</option>
+    <option value="g">g</option>
+    <option value="L">L</option>
+    <option value="ml">ml</option>
+  </select>
+</div>
+
+<div class="produto">
+  <h3>Produto 2</h3>
+  <input type="number" id="preco2" placeholder="Preço (R$)" step="0.01">
+  <input type="number" id="qtd2" placeholder="Quantidade">
+  <select id="un2">
+    <option value="kg">kg</option>
+    <option value="g">g</option>
+    <option value="L">L</option>
+    <option value="ml">ml</option>
+  </select>
+</div>
+
+<div class="produto">
+  <h3>Produto 3 (opcional)</h3>
+  <input type="number" id="preco3" placeholder="Preço (R$)" step="0.01">
+  <input type="number" id="qtd3" placeholder="Quantidade">
+  <select id="un3">
+    <option value="kg">kg</option>
+    <option value="g">g</option>
+    <option value="L">L</option>
+    <option value="ml">ml</option>
+  </select>
+</div>
+
+<button onclick="calcular()">Comparar</button>
+<button onclick="limparHistorico()">Limpar histórico</button>
+
+<div class="resultado" id="resultado"></div>
+
+<div class="historico">
+  <h3>Histórico</h3>
+  <ul id="listaHistorico"></ul>
+</div>
+
+<script>
+function converterParaBase(qtd, unidade) {
+  if (unidade === "g" || unidade === "ml") return qtd / 1000;
+  return qtd;
+}
+
+function calcular() {
+  let produtos = [];
+
+  for (let i = 1; i <= 3; i++) {
+    let preco = parseFloat(document.getElementById(`preco${i}`).value);
+    let qtd = parseFloat(document.getElementById(`qtd${i}`).value);
+    let un = document.getElementById(`un${i}`).value;
+
+    if (!isNaN(preco) && !isNaN(qtd) && qtd > 0) {
+      let base = converterParaBase(qtd, un);
+      let unit = preco / base;
+
+      produtos.push({
+        nome: `Produto ${i}`,
+        valor: unit,
+        tipo: (un === "L" || un === "ml") ? "L" : "kg"
+      });
+    }
+  }
+
+  if (produtos.length < 2) {
+    document.getElementById('resultado').innerText = "Informe pelo menos 2 produtos!";
+    return;
+  }
+
+  let menor = Math.min(...produtos.map(p => p.valor));
+
+  let html = "";
+
+  produtos.forEach(p => {
+    let classe = "";
+    if (p.valor === menor) classe = "barato";
+    else classe = "caro";
+
+    html += `<div class="${classe}">${p.nome}: R$ ${p.valor.toFixed(2)} por ${p.tipo}</div>`;
+  });
+
+  document.getElementById('resultado').innerHTML = html;
+
+  salvarHistorico(produtos);
+}
+
+function salvarHistorico(produtos) {
+  let lista = document.getElementById("listaHistorico");
+  let item = document.createElement("li");
+
+  let texto = produtos.map(p => `${p.nome}: R$ ${p.valor.toFixed(2)}`).join(" | ");
+  item.innerText = texto;
+
+  lista.prepend(item);
+}
+
+function limparHistorico() {
+  document.getElementById("listaHistorico").innerHTML = "";
+}
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+<link rel="manifest" href="manifest.json">
+</body>
+</html>
